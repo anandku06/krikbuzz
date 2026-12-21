@@ -31,3 +31,6 @@ temp/
 
 # Local configuration
 *.local
+
+/generated/prisma
+migrations/
