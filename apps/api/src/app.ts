@@ -17,7 +17,7 @@ app.use(
 
 app.use(express.json());
 
-app.use("/api/health", (req, res) => {
+app.get("/api/health", (req, res) => {
   return res.status(200).json({ message: "API is healthy" });
 });
 
