@@ -14,6 +14,9 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().default("7d"),
 
   CLIENT_URL: z.string().url().default("http://localhost:3000"),
+  OPENAI_API_KEY: z.string().optional(),
+  OPENAI_BASE_URL: z.string().url().optional(),
+  OPENAI_MODEL: z.string().default("gpt-4o-mini"),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

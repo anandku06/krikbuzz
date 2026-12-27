@@ -22,6 +22,10 @@ export async function signupController(req: Request, res: Response) {
       path: "/api/auth",
       maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
     });
+    return res.status(201).json({
+      token: result.accessToken,
+      user: result.user,
+    });
   } catch (error: any) {
     if (error.message === "EMAIL_ALREADY_EXISTS") {
       return res.status(409).json({
@@ -62,8 +66,8 @@ export async function loginController(req: Request, res: Response) {
     });
 
     return res.status(200).json({
-      message: "Login successful",
-      data: result,
+      token: result.accessToken,
+      user: result.user,
     });
   } catch (error: any) {
     if (error.message === "INVALID_CREDENTIALS") {
