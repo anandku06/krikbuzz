@@ -19,6 +19,12 @@ type Innings = { inningsNumber: number; totalRuns: number; wickets: number; lega
 type Match = { id: string; team1: string; team2: string; status: string; innings: Innings[] };
 type ChatMessage = { id: string; text: string; createdAt: string; user?: { name: string } };
 
+function mergeChatMessages(messages: ChatMessage[], incoming: ChatMessage[]) {
+  const messagesById = new Map(messages.map((item) => [item.id, item]));
+  for (const message of incoming) messagesById.set(message.id, message);
+  return Array.from(messagesById.values()).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
 export default function Home() {
   const [matches, setMatches] = useState<Match[]>([]);
   const [balls, setBalls] = useState<Ball[]>([]);
@@ -60,15 +66,17 @@ export default function Home() {
     async function load() {
       try {
         setLoading(true);
-        const [matchData, ballData, leaderboardData] = await Promise.all([
+        const [matchData, ballData, leaderboardData, chatData] = await Promise.all([
           api("/api/matches"),
           api("/api/matches/demo/balls?since=0"),
           api("/api/matches/demo/leaderboard"),
+          api("/api/matches/demo/chat"),
         ]);
         if (cancelled) return;
         setMatches(matchData.matches);
         setBalls(ballData.balls);
         setLeaderboard(leaderboardData.leaderboard);
+        setChat((current) => mergeChatMessages(current, chatData.messages));
         if (ballData.balls.length) lastSeq.current = ballData.balls.at(-1).seq;
       } catch (err) {
         setError(err instanceof Error ? err.message : "Unable to load match");
@@ -82,7 +90,9 @@ export default function Home() {
   useEffect(() => {
     let socket: WebSocket | null = null;
     let reconnect: ReturnType<typeof setTimeout>;
+    let active = true;
     function connect() {
+      if (!active) return;
       socket = new WebSocket(`${WS_URL}/ws?matchId=demo&since=${lastSeq.current}`);
       socket.onmessage = (event) => {
         const payload = JSON.parse(event.data);
@@ -103,15 +113,16 @@ export default function Home() {
         } else if (payload.type === "commentary") {
           setBalls((current) => current.map((ball) => ball.seq === payload.ball.seq ? payload.ball : ball));
         } else if (payload.type === "chat") {
-          setChat((current) => [...current, payload.message]);
+          setChat((current) => mergeChatMessages(current, [payload.message]));
         }
       };
       socket.onclose = () => {
-        reconnect = setTimeout(connect, 1000);
+        if (active) reconnect = setTimeout(connect, 1000);
       };
     }
     connect();
     return () => {
+      active = false;
       clearTimeout(reconnect);
       socket?.close();
     };
@@ -163,7 +174,7 @@ export default function Home() {
     if (!token) { setAuthOpen(true); return; }
     try {
       const data = await api("/api/matches/demo/chat", { method: "POST", body: JSON.stringify({ text: chatText }) });
-      setChat((current) => [...current, data.message]);
+      setChat((current) => mergeChatMessages(current, [data.message]));
       setChatText("");
     } catch (err) { setError(err instanceof Error ? err.message : "Unable to send message"); }
   }

@@ -2,7 +2,7 @@ import { Router } from "express";
 import { fetchMatchBalls, fetchMatches } from "./match.controller";
 import { authenticate } from "../../middlewares/authenticate";
 import { authorize } from "../../middlewares/authorize";
-import { createPrediction, fetchLeaderboard, createChat, askMatch } from "./match_features.controller";
+import { createPrediction, fetchLeaderboard, fetchChat, createChat, askMatch } from "./match_features.controller";
 import { stopSimulator, startSimulator } from "./simulator.service";
 import type { Request, Response } from "express";
 
@@ -12,6 +12,7 @@ router.get("/", fetchMatches);
 router.get("/:id/balls", fetchMatchBalls);
 router.post("/:id/predictions", authenticate, createPrediction);
 router.get("/:id/leaderboard", fetchLeaderboard);
+router.get("/:id/chat", fetchChat);
 router.post("/:id/chat", authenticate, createChat);
 router.post("/:id/ask", authenticate, askMatch);
 router.post("/:id/simulate", authenticate, authorize, (req: Request, res: Response) => {

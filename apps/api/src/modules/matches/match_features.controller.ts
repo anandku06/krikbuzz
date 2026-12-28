@@ -65,6 +65,19 @@ export async function fetchLeaderboard(req: Request, res: Response) {
   return res.status(200).json({ leaderboard: await getLeaderboard(matchId) });
 }
 
+export async function fetchChat(req: Request, res: Response) {
+  const matchId = getMatchId(req);
+  if (!await prisma.match.findUnique({ where: { id: matchId }, select: { id: true } })) {
+    return res.status(404).json({ message: "Match not found" });
+  }
+  const messages = await prisma.chatMessage.findMany({
+    where: { matchId },
+    orderBy: { createdAt: "asc" },
+    include: { user: { select: { id: true, name: true } } },
+  });
+  return res.status(200).json({ messages });
+}
+
 export async function createChat(req: Request, res: Response) {
   const matchId = getMatchId(req);
   const match = await prisma.match.findUnique({ where: { id: matchId } });
