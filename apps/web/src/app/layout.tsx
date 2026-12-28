@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Krikbuzz Live",
-  description: "Real-time cricket match centre",
+  title: "Krikbuzz Live | Match Centre",
+  description: "Follow live cricket, make match predictions, and join the fan conversation.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
