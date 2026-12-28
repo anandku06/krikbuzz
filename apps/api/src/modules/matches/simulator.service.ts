@@ -7,6 +7,8 @@ import { generateBallCommentary } from "../ai/ai.service";
 
 const MATCH_ID = "demo";
 const INTERVAL_MS = 3000;
+const MAX_OVERS = 20;
+const MAX_LEGAL_BALLS = MAX_OVERS * 6;
 
 let isRunning = false;
 
@@ -73,6 +75,12 @@ async function runSimulator() {
         continue;
       }
 
+      if (innings.legalBalls >= MAX_LEGAL_BALLS) {
+        isRunning = false;
+        console.log(`Reached ${MAX_OVERS} overs. Stopping simulator.`);
+        break;
+      }
+
       const delivery = generateDelivery();
 
       const result = await recordDelivery({
@@ -93,6 +101,11 @@ async function runSimulator() {
         });
         broadcastCommentary(MATCH_ID, updated);
       }).catch((error) => console.error("Commentary generation failed:", error));
+
+      if (result.innings.legalBalls >= MAX_LEGAL_BALLS) {
+        isRunning = false;
+        console.log(`Reached ${MAX_OVERS} overs. Stopping simulator.`);
+      }
     } catch (error) {
       console.error("Error recording delivery:", error);
     }

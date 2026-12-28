@@ -109,7 +109,8 @@ API variables:
 | Variable | Purpose |
 | --- | --- |
 | `PORT` | Backend HTTP/WebSocket port |
-| `DATABASE_URL` | PostgreSQL connection string |
+| `DATABASE_URL` | PostgreSQL connection string for the app (Neon pooled URL is suitable) |
+| `DIRECT_URL` | Direct PostgreSQL connection string used by Prisma migrations |
 | `JWT_SECRET` | Access-token signing secret |
 | `JWT_EXPIRES_IN` | JWT expiration configuration |
 | `NODE_ENV` | `development`, `test`, or `production` |
@@ -176,7 +177,7 @@ curl http://localhost:4000/api/health
 
 - Set a strong, unique `JWT_SECRET`.
 - Configure `CLIENT_URL` and CORS for the deployed frontend origin.
-- Configure PostgreSQL through `DATABASE_URL`.
+- Configure PostgreSQL through `DATABASE_URL`; for Neon, use its pooled URL here and its direct (non-pooled) URL as `DIRECT_URL`.
 - Run migrations before starting the application.
 - Use HTTPS and secure cookies in production.
 - Persist the backend process because the demo simulator runs inside it.
